@@ -1,0 +1,63 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: interview-showcase-api
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:h2:mem:showcase;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: "sa"
+  jpa:
+    hibernate:
+      ddl-auto: validate # Flyway handles schema creation; Hibernate only validates (concept #10)
+    open-in-view: false # explicit, so lazy-loading behavior outside a transaction is predictable (concept #6)
+  h2:
+    console:
+      enabled: false
+  flyway:
+    locations: classpath:db/migration
+    enabled: true
+    baseline-on-migrate: true # Initialize schema version history if Flyway tables don't exist
+
+jwt:
+  enabled: false # true => JWT bearer auth (JwtSecurityConfig); false/absent => HTTP Basic (BasicAuthSecurityConfig)
+  secret: "change-me-change-me-change-me-change-me-32b"
+  expiration-ms: 3600000
+
+app:
+  environment-label: "base"
+  external-rating:
+    base-url: https://jsonplaceholder.typicode.com
+  pagination:
+    default-page-size: 20
+  notification:
+    default-channel: EMAIL
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      externalRatingService:
+        sliding-window-size: 10
+        sliding-window-type: COUNT_BASED
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.interview.showcase: INFO

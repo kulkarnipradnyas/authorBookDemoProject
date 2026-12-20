@@ -1,0 +1,23 @@
+# Interview talking point (#4 - profiles): activated via `--spring.profiles.active=dev` or the default in
+# application.yaml. Verbose SQL logging + H2 console are only acceptable for local development.
+# Flyway runs migrations; seeds demo data via V3__Seed_initial_data.sql (concept #10).
+spring:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  flyway:
+    enabled: true
+
+app:
+  environment-label: "dev"
+
+logging:
+  level:
+    com.interview.showcase: DEBUG
+    org.springframework.cloud.openfeign: DEBUG

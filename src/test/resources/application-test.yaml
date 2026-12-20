@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:showcase-junit;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+app:
+  environment-label: "junit"
+  external-rating:
+    # Falls back to a placeholder port for test slices (e.g. @DataJpaTest) that don't register
+    # wiremock.port via @DynamicPropertySource; BookControllerIntegrationTest overrides it with the real
+    # WireMock port.
+    base-url: http://localhost:${wiremock.port:8089}
+  pagination:
+    default-page-size: 5
+  notification:
+    default-channel: EMAIL
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      externalRatingService:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 1s

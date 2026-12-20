@@ -1,0 +1,20 @@
+# Interview talking point (#4 - profiles): a deployable "test"/QA profile (distinct from the Maven test
+# classpath resources in src/test/resources, which Spring Boot test slices pick up automatically). Points
+# the Feign base-url at a WireMock stub so nothing calls the real internet from an automated test
+# environment.
+app:
+  environment-label: "test"
+  external-rating:
+    base-url: http://localhost:${wiremock.port:9561}
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:showcase-test;DB_CLOSE_DELAY=-1
+  jpa:
+    show-sql: false
+  flyway:
+    enabled: false # Test profile skips Flyway migrations; @DataJpaTest/@SpringBootTest manage their own schema
+
+logging:
+  level:
+    com.interview.showcase: INFO
