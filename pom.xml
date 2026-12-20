@@ -127,6 +127,12 @@
             <version>3.9.1</version>
             <scope>test</scope>
         </dependency>
+        <!-- Jackson YAML support (for .agent configuration files) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+        
         <!-- Lombok 1.18.48+ required: earlier releases fail on JDK 27 (missing com.sun.tools.javac.tree.EndPosTable) -->
         <dependency>
             <groupId>org.projectlombok</groupId>

@@ -1,0 +1,34 @@
+agent:
+  name: BookManagementYAML
+  description: "YAML-based Book Management Agent - Query and filter books from catalog"
+  version: "1.0.0"
+  
+  capabilities:
+    - list-all-books
+    - fetch-by-id
+    - filter-by-genre
+  
+  config:
+    timeout: 5000ms
+    maxResults: 100
+    cacheEnabled: true
+    cacheTtl: 300s
+  
+  handlers:
+    - action: list-all-books
+      service: BookService
+      method: listBooks
+      params: []
+      transform: "return all books"
+    
+    - action: fetch-by-id
+      service: BookService
+      method: listBooks
+      params: []
+      transform: "filter by book id from query"
+    
+    - action: filter-by-genre
+      service: BookService
+      method: listBooks
+      params: []
+      transform: "filter by genre parameter"
