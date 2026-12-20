@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.interview.showcase.config.AppMetricsRegistry;
 import com.interview.showcase.dto.BookRequest;
 import com.interview.showcase.dto.BookResponse;
 import com.interview.showcase.security.BasicAuthSecurityConfig;
@@ -16,6 +17,7 @@ import com.interview.showcase.security.SecurityConfig;
 import com.interview.showcase.service.BookService;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -37,6 +39,8 @@ class BookControllerTest {
 
     @MockBean private BookService bookService;
 
+    @MockBean private AppMetricsRegistry appMetricsRegistry;
+
     @Test
     void listBooksRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/books")).andExpect(status().isUnauthorized());
@@ -51,6 +55,15 @@ class BookControllerTest {
         mockMvc.perform(get("/api/books").with(httpBasic("user", "user123")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Harry Potter"));
+    }
+
+    @Test
+    void metricsReturnsSnapshotForAuthenticatedUser() throws Exception {
+        given(appMetricsRegistry.snapshot()).willReturn(Map.of("books", 3L));
+
+        mockMvc.perform(get("/api/books/metrics").with(httpBasic("user", "user123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.books").value(3));
     }
 
     @Test
